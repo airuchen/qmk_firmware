@@ -21,3 +21,6 @@ AUTO_SHIFT_ENABLE = no
 
 # No per-key LEDs fitted on this build
 RGB_MATRIX_ENABLE = no
+
+# Diymore Pro Micro controllers ship with Caterina, not the Elite-C's atmel-dfu
+BOOTLOADER = caterina

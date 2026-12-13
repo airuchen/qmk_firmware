@@ -6,5 +6,5 @@ All personal changes live in this folder, so the fork rebases cleanly onto upstr
 
 ```
 qmk compile -kb splitkb/aurora/lily58 -km wen
-qmk flash -bl avrdude splitkb_aurora_lily58_rev1_wen.hex
+qmk flash -kb splitkb/aurora/lily58 -km wen
 ```
