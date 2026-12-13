@@ -28,6 +28,40 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_LCTL_A_B] = ACTION_TAP_DANCE_FN(dance_lctl_a_b_finished),
 };
 
+// Keypress blink on the Pro Micro's onboard LED (RX LED on B0, active low).
+// Runs on both halves: each half watches its own matrix rows, so it blinks
+// for its own keys whether it is master or slave.
+#define KEY_BLINK_PIN B0
+#define KEY_BLINK_MS 30
+
+static uint32_t key_blink_timer = 0;
+static bool     key_blink_on    = false;
+
+void keyboard_post_init_user(void) {
+    gpio_set_pin_output(KEY_BLINK_PIN);
+    gpio_write_pin_high(KEY_BLINK_PIN); // off
+}
+
+void housekeeping_task_user(void) {
+    static matrix_row_t last_rows[MATRIX_ROWS_PER_HAND] = {0};
+    uint8_t const       first_row                       = is_keyboard_left() ? 0 : MATRIX_ROWS_PER_HAND;
+
+    for (uint8_t i = 0; i < MATRIX_ROWS_PER_HAND; i++) {
+        matrix_row_t const row = matrix_get_row(first_row + i);
+        if (row & ~last_rows[i]) { // a key went down on this half
+            gpio_write_pin_low(KEY_BLINK_PIN);
+            key_blink_on    = true;
+            key_blink_timer = timer_read32();
+        }
+        last_rows[i] = row;
+    }
+
+    if (key_blink_on && timer_elapsed32(key_blink_timer) > KEY_BLINK_MS) {
+        gpio_write_pin_high(KEY_BLINK_PIN);
+        key_blink_on = false;
+    }
+}
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 [0] = LAYOUT(
