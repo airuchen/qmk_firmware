@@ -18,3 +18,6 @@
 CAPS_WORD_ENABLE = yes
 TAP_DANCE_ENABLE = yes
 AUTO_SHIFT_ENABLE = no
+
+# No per-key LEDs fitted on this build
+RGB_MATRIX_ENABLE = no
